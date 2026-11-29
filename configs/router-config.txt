@@ -1,0 +1,108 @@
+! ==============================================================================
+! CISCO 2911 ROUTER CONFIGURATION SCRIPT
+! PROJECT: SMALL HOTEL MANAGEMENT NETWORK
+! DEVICE: HOTEL-ROUTER (Cisco 2911 Integrated Services Router)
+! ROLE: CENTRAL LAN DEFAULT GATEWAY (192.168.1.1/24)
+! ==============================================================================
+
+! --- STEP 1: INITIALIZE & ENTER PRIVILEGED EXEC MODE ---
+enable
+configure terminal
+
+! --- STEP 2: CONFIGURE DEVICE HOSTNAME ---
+hostname HOTEL-ROUTER
+
+! --- STEP 3: CONFIGURE SECURITY PASSWORDS ---
+! Encrypted privileged enable secret password
+enable secret cisco123
+
+! Unencrypted fallback password
+enable password cisco
+
+! Service password encryption (obfuscates plain text passwords in running config)
+service password-encryption
+
+! --- STEP 4: CONFIGURE MESSAGE OF THE DAY (MOTD) BANNER ---
+banner motd ^C
+======================================================================
+     WELCOME TO THE SMALL HOTEL MANAGEMENT CENTRAL ROUTER
+           AUTHORISED HOTEL IT PERSONNEL ONLY!
+======================================================================
+^C
+
+! --- STEP 5: DISABLE UNWANTED DNS LOOKUPS (Speed up CLI response) ---
+no ip domain-lookup
+
+! --- STEP 6: CONFIGURE CENTRAL LAN INTERFACE (GigabitEthernet0/0) ---
+! GigabitEthernet0/0 connects to HOTEL-MAIN-SW (Port GigabitEthernet0/1)
+interface GigabitEthernet0/0
+ description UPLINK TO HOTEL-MAIN-SW G0/1 (CENTRAL HOTEL LAN)
+ ip address 192.168.1.1 255.255.255.0
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! --- STEP 7: ENSURE UNUSED INTERFACES ARE SECURELY SHUT DOWN ---
+interface GigabitEthernet0/1
+ description UNUSED INTERFACE - SHUTDOWN FOR SECURITY
+ no ip address
+ shutdown
+ exit
+
+interface GigabitEthernet0/2
+ description UNUSED INTERFACE - SHUTDOWN FOR SECURITY
+ no ip address
+ shutdown
+ exit
+
+! --- STEP 8: CONFIGURE CONSOLE LINE (CLI Access) ---
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exec-timeout 10 0
+ exit
+
+! --- STEP 9: CONFIGURE VTY LINES (Telnet / Administrative Management) ---
+line vty 0 4
+ password cisco
+ login
+ transport input all
+ exec-timeout 10 0
+ exit
+
+! --- STEP 10: CONFIGURE AUXILIARY LINE ---
+line aux 0
+ shutdown
+ exit
+
+! --- STEP 11: EXIT CONFIGURATION MODE & COMMIT TO NVRAM ---
+end
+write memory
+copy running-config startup-config
+
+! ==============================================================================
+! VERIFICATION COMMANDS (Run in Privileged EXEC Mode: HOTEL-ROUTER#)
+! ==============================================================================
+! 1. Check IP interface status and operational state:
+!    show ip interface brief
+!    Expected Output:
+!    Interface              IP-Address      OK? Method Status                Protocol
+!    GigabitEthernet0/0     192.168.1.1     YES manual up                    up
+!    GigabitEthernet0/1     unassigned      YES unset  administratively down down
+!    GigabitEthernet0/2     unassigned      YES unset  administratively down down
+!
+! 2. Verify ARP cache table:
+!    show ip arp
+!
+! 3. Test ping connectivity from Router to FTP Server and PCs:
+!    ping 192.168.1.10   (HOTEL-FTP-SERVER)
+!    ping 192.168.1.101  (Reception-PC1)
+!    ping 192.168.1.103  (Admin-PC1)
+!    ping 192.168.1.105  (Restaurant-PC1)
+!    ping 192.168.1.107  (GuestServices-PC1)
+!
+! 4. Review running configuration:
+!    show running-config
+! ==============================================================================

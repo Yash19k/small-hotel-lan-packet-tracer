@@ -1,0 +1,10 @@
+# Office / editor temp files
+~$*
+*.tmp
+*.bak
+# Packet Tracer autosaves
+*.pkt.autosave
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,398 @@
+! ==============================================================================
+! CISCO CATALYST 2960 SWITCH CONFIGURATION SCRIPTS
+! PROJECT: SMALL HOTEL MANAGEMENT NETWORK
+! ARCHITECTURE: EXTENDED STAR TOPOLOGY (CENTRAL CORE + 4 DEPARTMENTAL SWITCHES)
+! FLAT LAYER 2 DESIGN (NO VLANS, NO TRUNKING AS PER REQUIREMENTS)
+! ==============================================================================
+
+! ##############################################################################
+! 1. CENTRAL BACKBONE SWITCH: HOTEL-MAIN-SW
+! Model: Cisco Catalyst 2960-24TT
+! Role: Core aggregation switch interconnecting Router, FTP Server, and Dept Switches
+! ##############################################################################
+
+enable
+configure terminal
+
+! Hostname
+hostname HOTEL-MAIN-SW
+
+! Passwords & Banner
+enable secret cisco123
+enable password cisco
+service password-encryption
+no ip domain-lookup
+
+banner motd ^C
+======================================================================
+         HOTEL MANAGEMENT SYSTEM - CENTRAL BACKBONE SWITCH
+               UNAUTHORIZED ACCESS IS PROHIBITED
+======================================================================
+^C
+
+! Interface Descriptions & Settings
+! GigabitEthernet0/1 -> Uplink to HOTEL-ROUTER (G0/0)
+interface GigabitEthernet0/1
+ description UPLINK TO HOTEL-ROUTER G0/0 (DEFAULT GATEWAY)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! FastEthernet0/10 -> Link to HOTEL-FTP-SERVER (Fa0)
+interface FastEthernet0/10
+ description CONNECTION TO HOTEL-FTP-SERVER Fa0 (CENTRAL FILE REPOSITORY)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! FastEthernet0/1 -> Link to RECEPTION-SW (G0/1)
+interface FastEthernet0/1
+ description DOWNLINK TO RECEPTION-SW G0/1
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! FastEthernet0/2 -> Link to ADMIN-SW (G0/1)
+interface FastEthernet0/2
+ description DOWNLINK TO ADMIN-SW G0/1
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! FastEthernet0/3 -> Link to RESTAURANT-SW (G0/1)
+interface FastEthernet0/3
+ description DOWNLINK TO RESTAURANT-SW G0/1
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! FastEthernet0/4 -> Link to GUESTSERVICES-SW (G0/1)
+interface FastEthernet0/4
+ description DOWNLINK TO GUESTSERVICES-SW G0/1
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! Management Interface (VLAN 1)
+interface Vlan1
+ description IN-BAND MANAGEMENT INTERFACE
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+ exit
+
+ip default-gateway 192.168.1.1
+
+! Console and Management Lines
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exec-timeout 10 0
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ transport input all
+ exit
+
+end
+write memory
+
+
+! ##############################################################################
+! 2. RECEPTION DEPARTMENT SWITCH: RECEPTION-SW
+! Model: Cisco Catalyst 2960-24TT
+! Role: Connects Reception Workstations (PC1 & PC2) to Main Switch
+! ##############################################################################
+
+enable
+configure terminal
+
+hostname RECEPTION-SW
+
+enable secret cisco123
+enable password cisco
+service password-encryption
+no ip domain-lookup
+
+banner motd ^C
+======================================================================
+           RECEPTION DEPARTMENT ACCESS SWITCH (RECEPTION-SW)
+======================================================================
+^C
+
+! Uplink to Central Backbone Switch
+interface GigabitEthernet0/1
+ description UPLINK TO HOTEL-MAIN-SW Fa0/1
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! Department Workstations
+interface FastEthernet0/1
+ description ACCESS PORT: Reception-PC1 (IP: 192.168.1.101)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+interface FastEthernet0/2
+ description ACCESS PORT: Reception-PC2 (IP: 192.168.1.102)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! In-Band Management IP
+interface Vlan1
+ ip address 192.168.1.3 255.255.255.0
+ no shutdown
+ exit
+
+ip default-gateway 192.168.1.1
+
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+end
+write memory
+
+
+! ##############################################################################
+! 3. HOTEL ADMINISTRATION SWITCH: ADMIN-SW
+! Model: Cisco Catalyst 2960-24TT
+! Role: Connects Admin Workstations (PC1 & PC2) to Main Switch
+! ##############################################################################
+
+enable
+configure terminal
+
+hostname ADMIN-SW
+
+enable secret cisco123
+enable password cisco
+service password-encryption
+no ip domain-lookup
+
+banner motd ^C
+======================================================================
+        HOTEL ADMINISTRATION ACCESS SWITCH (ADMIN-SW)
+======================================================================
+^C
+
+! Uplink to Central Backbone Switch
+interface GigabitEthernet0/1
+ description UPLINK TO HOTEL-MAIN-SW Fa0/2
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! Department Workstations
+interface FastEthernet0/1
+ description ACCESS PORT: Admin-PC1 (IP: 192.168.1.103)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+interface FastEthernet0/2
+ description ACCESS PORT: Admin-PC2 (IP: 192.168.1.104)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! In-Band Management IP
+interface Vlan1
+ ip address 192.168.1.4 255.255.255.0
+ no shutdown
+ exit
+
+ip default-gateway 192.168.1.1
+
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+end
+write memory
+
+
+! ##############################################################################
+! 4. RESTAURANT DEPARTMENT SWITCH: RESTAURANT-SW
+! Model: Cisco Catalyst 2960-24TT
+! Role: Connects Restaurant Workstations (PC1 & PC2) to Main Switch
+! ##############################################################################
+
+enable
+configure terminal
+
+hostname RESTAURANT-SW
+
+enable secret cisco123
+enable password cisco
+service password-encryption
+no ip domain-lookup
+
+banner motd ^C
+======================================================================
+         RESTAURANT DEPARTMENT ACCESS SWITCH (RESTAURANT-SW)
+======================================================================
+^C
+
+! Uplink to Central Backbone Switch
+interface GigabitEthernet0/1
+ description UPLINK TO HOTEL-MAIN-SW Fa0/3
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! Department Workstations
+interface FastEthernet0/1
+ description ACCESS PORT: Restaurant-PC1 (IP: 192.168.1.105)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+interface FastEthernet0/2
+ description ACCESS PORT: Restaurant-PC2 (IP: 192.168.1.106)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! In-Band Management IP
+interface Vlan1
+ ip address 192.168.1.5 255.255.255.0
+ no shutdown
+ exit
+
+ip default-gateway 192.168.1.1
+
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+end
+write memory
+
+
+! ##############################################################################
+! 5. GUEST SERVICES SWITCH: GUESTSERVICES-SW
+! Model: Cisco Catalyst 2960-24TT
+! Role: Connects Guest Services Workstations (PC1 & PC2) to Main Switch
+! ##############################################################################
+
+enable
+configure terminal
+
+hostname GUESTSERVICES-SW
+
+enable secret cisco123
+enable password cisco
+service password-encryption
+no ip domain-lookup
+
+banner motd ^C
+======================================================================
+       GUEST SERVICES DEPARTMENT ACCESS SWITCH (GUESTSERVICES-SW)
+======================================================================
+^C
+
+! Uplink to Central Backbone Switch
+interface GigabitEthernet0/1
+ description UPLINK TO HOTEL-MAIN-SW Fa0/4
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! Department Workstations
+interface FastEthernet0/1
+ description ACCESS PORT: GuestServices-PC1 (IP: 192.168.1.107)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+interface FastEthernet0/2
+ description ACCESS PORT: GuestServices-PC2 (IP: 192.168.1.108)
+ duplex auto
+ speed auto
+ no shutdown
+ exit
+
+! In-Band Management IP
+interface Vlan1
+ ip address 192.168.1.6 255.255.255.0
+ no shutdown
+ exit
+
+ip default-gateway 192.168.1.1
+
+line con 0
+ password cisco
+ login
+ logging synchronous
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+end
+write memory
+
+
+! ==============================================================================
+! SWITCH VERIFICATION COMMANDS (Run on any switch in Privileged EXEC Mode)
+! ==============================================================================
+! 1. Check MAC Address Table (learned hardware addresses per port):
+!    show mac address-table
+!
+! 2. Check Port Status and Speed/Duplex negotiations:
+!    show interfaces status
+!
+! 3. Check spanning-tree topology (Cisco PVST+ active by default on Catalyst):
+!    show spanning-tree brief
+!
+! 4. Check Cisco Discovery Protocol neighbor table:
+!    show cdp neighbors
+!
+! 5. Check in-band management IP interface:
+!    show ip interface brief
+! ==============================================================================
